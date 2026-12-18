@@ -1,4 +1,20 @@
---this is for searching train with source and destination station and date
+-- Drops the objects defined below so this file can be re-run, including on top of
+-- mini_project_dump.sql (which already contains two of the triggers).
+DROP PROCEDURE IF EXISTS search_train_by_station2;
+DROP PROCEDURE IF EXISTS update_train_inventory;
+DROP PROCEDURE IF EXISTS update_seat;
+DROP PROCEDURE IF EXISTS check_pnr_status;
+DROP PROCEDURE IF EXISTS train_shedule_lookup;
+DROP PROCEDURE IF EXISTS check_seat_availability;
+DROP PROCEDURE IF EXISTS list_passengers_on_train;
+DROP PROCEDURE IF EXISTS get_total_revenue;
+DROP PROCEDURE IF EXISTS cancel_ticket;
+DROP TRIGGER IF EXISTS before_ticket_insert;
+DROP TRIGGER IF EXISTS after_ticket_insert;
+DROP TRIGGER IF EXISTS update_cancellation_record;
+DROP EVENT IF EXISTS update_train_inventory_daily;
+
+-- this is for searching train with source and destination station and date
 
 DELIMITER $$
 
@@ -48,7 +64,7 @@ BEGIN
       ORDER BY actual_travel_date;
 END $$
 
---this is stored procedure for updating train_inventory table automatically
+-- this is stored procedure for updating train_inventory table automatically
 
 CREATE PROCEDURE update_train_inventory()
 BEGIN
@@ -76,7 +92,7 @@ BEGIN
     WHERE travel_date < CURDATE();
 END $$
 
---CREATING EVENT TO UPDATE INVENTORY DAILY
+-- CREATING EVENT TO UPDATE INVENTORY DAILY
 DELIMITER $$
 CREATE EVENT update_train_inventory_daily
 ON SCHEDULE EVERY 1 DAY
@@ -85,7 +101,7 @@ BEGIN
     CALL update_train_inventory();
 END $$
 
---for updating seat count while booking
+-- for updating seat count while booking
 DELIMITER $$
 
 CREATE PROCEDURE update_seat(
@@ -248,6 +264,7 @@ END $$
 DELIMITER ;
 
 -- for cancelling the ticket
+DELIMITER $$
 CREATE PROCEDURE cancel_ticket(IN in_pnr_number VARCHAR(20))
 BEGIN
     DECLARE t_train_number VARCHAR(10);
@@ -292,9 +309,9 @@ BEGIN
 
 END $$
 
-----------------------------------------------------------------------------------------------------------------------------------
+-- --------------------------------------------------------------------------------------------------------------------------------
 -- listing all triggers
---triggers while booking on table ticket
+-- triggers while booking on table ticket
 DELIMITER $$
 
 CREATE TRIGGER before_ticket_insert
@@ -342,7 +359,7 @@ END $$
 
 DELIMITER ;
 
---after insert trigger
+-- after insert trigger
 DELIMITER $$
 
 CREATE TRIGGER after_ticket_insert
@@ -394,6 +411,9 @@ BEGIN
 END $$
 
 DELIMITER ;
+
+-- replaces the trigger above with tiered refund deductions
+DROP TRIGGER IF EXISTS update_cancellation_record;
 
 DELIMITER $$
 

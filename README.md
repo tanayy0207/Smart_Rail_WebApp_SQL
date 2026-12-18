@@ -1,5 +1,7 @@
 # Railway Reservation System
 
+[![E2E tests](https://github.com/tanayy0207/Smart_Rail_WebApp_SQL/actions/workflows/e2e-tests.yml/badge.svg)](https://github.com/tanayy0207/Smart_Rail_WebApp_SQL/actions/workflows/e2e-tests.yml)
+
 A comprehensive web-based railway reservation system that allows users to search trains, book tickets, check PNR status, and manage their bookings.
 
 ## Features
@@ -68,11 +70,9 @@ Before running this project, make sure you have the following installed:
    ```
 
 3. **Database Setup**
-   - Create a MySQL database named 'smart_rail'
-   - Import the database schema:
+   - With the connection variables from step 4 exported, build the `smart_rail` database (schema, data, procedures, triggers, event and 30-day seat inventory) in one step:
      ```bash
-     mysql -u your_username -p smart_rail < database.sql
-     mysql -u your_username -p smart_rail < QUERY_final.sql
+     bash tests/e2e/setup_db.sh
      ```
 
 4. **Environment Configuration**
@@ -80,11 +80,14 @@ Before running this project, make sure you have the following installed:
    - Add the following configurations:
      ```
      DB_HOST=localhost
+     DB_PORT=3306
      DB_USER=your_username
      DB_PASSWORD=your_password
      DB_NAME=smart_rail
+     DB_SSL=false
      PORT=3000
      ```
+   - `DB_PORT` defaults to the Aiven port and the connection uses `ca (1).pem` unless `DB_SSL=false`.
 
 5. **Start the Server**
    ```bash
@@ -94,6 +97,10 @@ Before running this project, make sure you have the following installed:
 6. **Access the Application**
    - Open your browser and navigate to `http://localhost:3000`
    - The application should now be running and accessible
+
+## Testing
+
+`tests/e2e` holds a Selenium + pytest end-to-end suite (Page Object Model) covering search, accounts, fares, booking, PNR status, cancellation and seat inventory. GitHub Actions runs it on every push and pull request against a fresh MySQL 8 database (`.github/workflows/e2e-tests.yml`). See [tests/e2e/README.md](tests/e2e/README.md) to run it locally.
 
 ## API Endpoints
 

@@ -18,13 +18,13 @@ Each test that books a ticket cancels it again in teardown, so runs do not leave
 
 ## Running
 
-1. Start the app (`node server.js`) against a database that has the schema from `mini_project_dump.sql`, the procedures, triggers and event from `QUERY_final.sql`, and the `password` column the login feature uses:
+1. Build the database and start the app. `setup_db.sh` loads `mini_project_dump.sql` and `QUERY_final.sql`, adds the `password` column the login feature uses, opens seat inventory 30 days ahead, and checks that all 9 procedures, 3 triggers and the event exist. It reads the same `DB_*` variables as `server.js`:
 
-   ```sql
-   ALTER TABLE user ADD COLUMN password VARCHAR(255) NOT NULL DEFAULT '';
+   ```bash
+   export DB_HOST=127.0.0.1 DB_PORT=3306 DB_USER=root DB_PASSWORD=... DB_NAME=smart_rail DB_SSL=false
+   bash tests/e2e/setup_db.sh
+   node server.js
    ```
-
-   Seat inventory is opened 30 days ahead by `update_train_inventory_daily`; on a fresh database run `CALL update_train_inventory();` once.
 
 2. Install the test dependencies (Chrome must be installed; Selenium Manager downloads the matching driver):
 
@@ -42,6 +42,10 @@ Each test that books a ticket cancels it again in teardown, so runs do not leave
    ```
 
 Screenshots of failing tests are saved to `tests/e2e/reports/`.
+
+### Continuous integration
+
+`.github/workflows/e2e-tests.yml` runs the whole suite on every push to `main` and every pull request: it starts MySQL 8 as a service, builds the database with `setup_db.sh`, starts the app, and runs pytest in headless Chrome. The JUnit report and any failure screenshots are uploaded as the `e2e-report` artifact.
 
 ### Configuration
 

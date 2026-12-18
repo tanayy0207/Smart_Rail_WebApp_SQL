@@ -8,7 +8,7 @@ require('dotenv').config();
 const fs = require('fs');
 
 const app = express();
-const port = 3000;
+const port = process.env.PORT || 3000;
 
 // Middleware
 app.use(cors());
@@ -26,11 +26,12 @@ app.use(session({
 // Database configuration
 const db = mysql.createConnection({
     host: process.env.DB_HOST,
-    port: 27353, // default Aiven MySQL SSL port
+    port: Number(process.env.DB_PORT) || 27353, // default Aiven MySQL SSL port
     user: process.env.DB_USER,
     password: process.env.DB_PASSWORD,
     database: process.env.DB_NAME,
-    ssl: {
+    // DB_SSL=false connects without TLS, e.g. to the throwaway MySQL used in CI
+    ssl: process.env.DB_SSL === 'false' ? undefined : {
         ca: fs.readFileSync('./ca (1).pem')  // path to your downloaded Aiven CA certificate
     }
 });
